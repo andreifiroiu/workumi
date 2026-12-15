@@ -1,0 +1,100 @@
+{
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'config:recommended',
+    ':dependencyDashboard',
+    ':semanticCommitTypeAll(chore)',
+  ],
+  baseBranchPatterns: ['main'],
+  timezone: 'Europe/Bucharest',
+  // Whole days only: a time-of-day window can be missed entirely when a run starts late.
+  schedule: ['on monday'],
+  // Keep the PR stream small enough that nobody mutes it.
+  prConcurrentLimit: 5,
+  prHourlyLimit: 2,
+  rebaseWhen: 'conflicted',
+  automerge: false,
+  lockFileMaintenance: {
+    enabled: true,
+    schedule: ['on the first day of the month'],
+  },
+  // Security fixes skip the weekly slot and the major-version tickbox.
+  vulnerabilityAlerts: {
+    schedule: ['at any time'],
+    dependencyDashboardApproval: false,
+    labels: ['dependencies', 'security'],
+  },
+  labels: ['dependencies'],
+  packageRules: [
+    {
+      // Majors wait for a tickbox on the Dependency Dashboard.
+      matchUpdateTypes: ['major'],
+      dependencyDashboardApproval: true,
+    },
+    {
+      // The framework moves alone so each bump gets its own read of the upgrade notes.
+      matchPackageNames: ['laravel/framework'],
+      groupName: null,
+    },
+    {
+      groupName: 'laravel packages',
+      matchManagers: ['composer'],
+      matchPackageNames: ['laravel/**', '!laravel/framework'],
+    },
+    {
+      groupName: 'symfony packages',
+      matchPackageNames: ['symfony/**'],
+    },
+    {
+      groupName: 'php test tooling',
+      matchPackageNames: [
+        'pestphp/**',
+        'mockery/mockery',
+        'nunomaduro/collision',
+        'fakerphp/faker',
+      ],
+    },
+    {
+      groupName: 'vite',
+      matchPackageNames: [
+        'vite',
+        'laravel-vite-plugin',
+        '@vitejs/**',
+        '@laravel/vite-plugin-wayfinder',
+        '@tailwindcss/vite',
+      ],
+    },
+    {
+      groupName: 'radix-ui',
+      matchPackageNames: ['@radix-ui/**'],
+    },
+    {
+      groupName: 'dnd-kit',
+      matchPackageNames: ['@dnd-kit/**'],
+    },
+    {
+      groupName: 'tanstack query',
+      matchPackageNames: ['@tanstack/**'],
+    },
+    {
+      groupName: 'i18next',
+      matchPackageNames: ['i18next', 'i18next-**', 'react-i18next'],
+    },
+    {
+      groupName: 'js lint and format tooling',
+      matchPackageNames: [
+        'eslint',
+        'eslint-**',
+        '@eslint/**',
+        'typescript-eslint',
+        'globals',
+        'prettier',
+        'prettier-plugin-**',
+      ],
+    },
+    {
+      groupName: 'js test tooling',
+      matchPackageNames: ['vitest', 'jsdom', '@testing-library/**'],
+    },
+  ],
+}
