@@ -115,14 +115,11 @@ test('MCP: a private project is hidden from list and get', function () {
     $names = array_column(json_decode($list->json('result.content.0.text'), true)['data'], 'name');
     expect($names)->toBe(['Open Project']);
 
-    callProjectTool('get-project-tool', ['id' => $this->private->id], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('get-project-tool', ['id' => $this->private->id], $this->outsiderToken));
 
-    callProjectTool('update-project-tool', ['id' => $this->private->id, 'name' => 'Hijacked'], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('update-project-tool', ['id' => $this->private->id, 'name' => 'Hijacked'], $this->outsiderToken));
 
-    callProjectTool('create-work-order-tool', ['project_id' => $this->private->id, 'title' => 'Nope'], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('create-work-order-tool', ['project_id' => $this->private->id, 'title' => 'Nope'], $this->outsiderToken));
 
     expect($this->private->fresh()->name)->toBe('Secret Project');
 });
@@ -240,14 +237,11 @@ test('MCP applies the same work order and task rules', function () {
         'consulted_ids' => [], 'informed_ids' => [],
     ]);
 
-    callProjectTool('get-work-order-tool', ['id' => $workOrder->id], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('get-work-order-tool', ['id' => $workOrder->id], $this->outsiderToken));
 
-    callProjectTool('update-work-order-tool', ['id' => $workOrder->id, 'title' => 'Hijacked'], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('update-work-order-tool', ['id' => $workOrder->id, 'title' => 'Hijacked'], $this->outsiderToken));
 
-    callProjectTool('create-task-tool', ['work_order_id' => $workOrder->id, 'title' => 'Nope'], $this->outsiderToken)
-        ->assertNotFound();
+    assertMcpToolError(callProjectTool('create-task-tool', ['work_order_id' => $workOrder->id, 'title' => 'Nope'], $this->outsiderToken));
 
     $list = callProjectTool('list-work-orders-tool', [], $this->outsiderToken);
     $titles = array_column(json_decode($list->json('result.content.0.text'), true)['data'], 'title');

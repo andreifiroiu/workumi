@@ -4,6 +4,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Observers\TeamObserver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /*
@@ -96,4 +97,21 @@ function addTeamMember(Team $team, ?User $user = null, string $roleCode = 'membe
     $user->forceFill(['current_team_id' => $team->id])->save();
 
     return $user->refresh();
+}
+
+/**
+ * Assert an MCP tools/call was refused.
+ *
+ * laravel/mcp returns a refusal as a tool result flagged isError over a 200
+ * response, not as an HTTP error status. Without app.debug only
+ * authorization and validation messages are passed through; anything else
+ * (a missing record included) reads as a generic error.
+ */
+function assertMcpToolError(TestResponse $response, ?string $message = null): void
+{
+    $response->assertOk()->assertJsonPath('result.isError', true);
+
+    if ($message !== null) {
+        $response->assertJsonPath('result.content.0.text', $message);
+    }
 }

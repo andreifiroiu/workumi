@@ -75,8 +75,7 @@ test('list projects narrows to one team when team_id is given', function () {
 });
 
 test('list projects rejects a team the token cannot reach', function () {
-    callTool('list-projects-tool', ['team_id' => $this->teamC->id])
-        ->assertForbidden();
+    assertMcpToolError(callTool('list-projects-tool', ['team_id' => $this->teamC->id]), 'You do not have access to team '.$this->teamC->id.'.');
 });
 
 test('get project reaches a team that is not the current team', function () {
@@ -87,8 +86,7 @@ test('get project reaches a team that is not the current team', function () {
 });
 
 test('get project cannot see a project in an unreachable team', function () {
-    callTool('get-project-tool', ['id' => $this->projectC->id])
-        ->assertNotFound();
+    assertMcpToolError(callTool('get-project-tool', ['id' => $this->projectC->id]));
 });
 
 test('update project reaches a team that is not the current team', function () {
@@ -160,10 +158,10 @@ test('create work order inherits the team from its project', function () {
 });
 
 test('create work order refuses a project in an unreachable team', function () {
-    callTool('create-work-order-tool', [
+    assertMcpToolError(callTool('create-work-order-tool', [
         'project_id' => $this->projectC->id,
         'title' => 'Should Not Exist',
-    ])->assertNotFound();
+    ]));
 });
 
 test('list teams returns every reachable team with the default flagged', function () {
@@ -202,17 +200,16 @@ test('a restricted token only sees the teams it was pinned to', function () {
 
     expect(array_column($result['data'], 'name'))->toBe(['Bravo Project']);
 
-    callTool('get-project-tool', ['id' => $this->projectA->id], $restricted->plainTextToken)
-        ->assertNotFound();
+    assertMcpToolError(callTool('get-project-tool', ['id' => $this->projectA->id], $restricted->plainTextToken));
 });
 
 test('a read-only token cannot write in any team', function () {
     $readOnly = $this->user->createToken('read-only', ['read'])->plainTextToken;
 
-    callTool('create-project-tool', [
+    assertMcpToolError(callTool('create-project-tool', [
         'team_id' => $this->teamB->id,
         'name' => 'Should Not Exist',
-    ], $readOnly)->assertForbidden();
+    ], $readOnly), 'This token is read-only.');
 
     expect(Project::where('name', 'Should Not Exist')->exists())->toBeFalse();
 });
