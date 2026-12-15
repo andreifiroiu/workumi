@@ -29,10 +29,7 @@ class NeuronToolAdapter
         AIAgent $agent,
         AgentConfiguration $config,
     ): Tool {
-        $neuronTool = Tool::make(
-            name: $tool->name(),
-            description: $tool->description(),
-        );
+        $neuronTool = new NeuronGatewayTool($tool, $gateway, $agent, $config);
 
         // Convert parameters to ToolProperty objects
         foreach ($tool->getParameters() as $paramName => $paramDef) {
@@ -45,17 +42,6 @@ class NeuronToolAdapter
                 )
             );
         }
-
-        // Set callable that routes through ToolGateway for permission/budget/audit.
-        // NeuronAI spreads a keyed array as named arguments (call_user_func($cb, ...$params)),
-        // so we capture them via ...$inputs which yields an associative array of the actual values.
-        $neuronTool->setCallable(function (mixed ...$inputs) use ($tool, $gateway, $agent, $config) {
-            $result = $gateway->execute($agent, $config, $tool->name(), $inputs);
-
-            return $result->success
-                ? json_encode($result->data)
-                : "Error: {$result->error}";
-        });
 
         return $neuronTool;
     }
