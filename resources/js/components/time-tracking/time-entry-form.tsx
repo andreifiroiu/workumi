@@ -10,12 +10,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from '@inertiajs/react';
 import { Clock, Loader2, Save } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
 import * as z from 'zod';
 
 const timeEntrySchema = z.object({
     hours: z
-        .number({ invalid_type_error: 'Hours is required' })
+        .number({ error: 'Hours is required' })
         .min(0.01, 'Hours must be at least 0.01')
         .max(24, 'Hours must be 24 or less'),
     date: z.string().min(1, 'Date is required'),
@@ -101,7 +101,9 @@ export function TimeEntryForm({
         reset,
         control,
     } = useForm<TimeEntryFormValues>({
-        resolver: zodResolver(timeEntrySchema),
+        resolver: zodResolver(
+            timeEntrySchema,
+        ) as unknown as Resolver<TimeEntryFormValues>,
         defaultValues,
     });
 
