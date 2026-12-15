@@ -195,8 +195,8 @@ class ClientCommsAgent extends BaseAgent
     public function getTargetLanguage(?Party $party = null): string
     {
         // Check context metadata for language override
-        if ($this->context !== null) {
-            $contextLanguage = $this->context->metadata['target_language'] ?? null;
+        if ($this->agentContext !== null) {
+            $contextLanguage = $this->agentContext->metadata['target_language'] ?? null;
             if ($contextLanguage !== null && is_string($contextLanguage)) {
                 return $contextLanguage;
             }

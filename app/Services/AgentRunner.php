@@ -173,7 +173,7 @@ class AgentRunner
         $agentInstance = $this->resolveAgentInstance($agent, $config);
 
         if ($context !== null) {
-            $agentInstance->setContext($context);
+            $agentInstance->setAgentContext($context);
         }
 
         // Check if API key is available for real LLM call
@@ -192,9 +192,9 @@ class AgentRunner
         }
 
         // Execute via NeuronAI chat
-        $response = $agentInstance->chat(new UserMessage($prompt));
+        $response = $agentInstance->chat(new UserMessage($prompt))->getMessage();
 
-        $usage = $response->getUsage();
+        $usage = $response?->getUsage();
         $inputTokens = $usage?->inputTokens ?? 0;
         $outputTokens = $usage?->outputTokens ?? 0;
         $tokensUsed = $inputTokens + $outputTokens;
@@ -203,7 +203,7 @@ class AgentRunner
         $cost = $this->calculateCostFromTokens($tokensUsed);
 
         return [
-            'output' => $response->getContent(),
+            'output' => $response?->getContent(),
             'tool_calls' => [],
             'cost' => $cost,
             'tokens_used' => $tokensUsed,
