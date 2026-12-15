@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Models\Team;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -35,12 +36,18 @@ final class TeamAccess
     }
 
     /**
-     * Abort when the given team is outside this request's reach.
+     * Refuse when the given team is outside this request's reach.
+     *
+     * An AuthorizationException rather than abort(403): it still renders as a
+     * 403 on the API, and laravel/mcp passes its message through as a tool
+     * error, where any other exception becomes a generic error in production.
+     *
+     * @throws AuthorizationException
      */
     public function assert(int $teamId): void
     {
         if (! $this->allows($teamId)) {
-            abort(403, 'You do not have access to team '.$teamId.'.');
+            throw new AuthorizationException('You do not have access to team '.$teamId.'.');
         }
     }
 
@@ -67,7 +74,7 @@ final class TeamAccess
         }
 
         if ($this->defaultTeamId === null) {
-            abort(403, 'This token has access to no teams.');
+            throw new AuthorizationException('This token has access to no teams.');
         }
 
         return $this->defaultTeamId;

@@ -65,10 +65,10 @@ test('a viewer can still read through MCP', function () {
 test('a viewer cannot create a project through MCP', function () {
     actAs($this->viewer);
 
-    callWriteTool('create-project-tool', [
+    assertMcpToolError(callWriteTool('create-project-tool', [
         'name' => 'Viewer Project',
         'party_id' => $this->party->id,
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
     $this->assertDatabaseMissing('projects', ['name' => 'Viewer Project']);
 });
@@ -76,21 +76,21 @@ test('a viewer cannot create a project through MCP', function () {
 test('a viewer cannot create a work order, task or deliverable through MCP', function () {
     actAs($this->viewer);
 
-    callWriteTool('create-work-order-tool', [
+    assertMcpToolError(callWriteTool('create-work-order-tool', [
         'project_id' => $this->project->id,
         'title' => 'Viewer WO',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
-    callWriteTool('create-task-tool', [
+    assertMcpToolError(callWriteTool('create-task-tool', [
         'work_order_id' => $this->workOrder->id,
         'title' => 'Viewer Task',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
-    callWriteTool('create-deliverable-tool', [
+    assertMcpToolError(callWriteTool('create-deliverable-tool', [
         'work_order_id' => $this->workOrder->id,
         'title' => 'Viewer Deliverable',
         'type' => 'document',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
     $this->assertDatabaseMissing('work_orders', ['title' => 'Viewer WO']);
     $this->assertDatabaseMissing('tasks', ['title' => 'Viewer Task']);
@@ -100,20 +100,20 @@ test('a viewer cannot create a work order, task or deliverable through MCP', fun
 test('a viewer cannot update existing records through MCP', function () {
     actAs($this->viewer);
 
-    callWriteTool('update-project-tool', [
+    assertMcpToolError(callWriteTool('update-project-tool', [
         'id' => $this->project->id,
         'name' => 'renamed',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
-    callWriteTool('update-work-order-tool', [
+    assertMcpToolError(callWriteTool('update-work-order-tool', [
         'id' => $this->workOrder->id,
         'title' => 'renamed',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
-    callWriteTool('update-task-tool', [
+    assertMcpToolError(callWriteTool('update-task-tool', [
         'id' => $this->task->id,
         'title' => 'renamed',
-    ])->assertForbidden();
+    ]), 'Your role in this team does not allow writing.');
 
     expect($this->project->fresh()->name)->not->toBe('renamed')
         ->and($this->task->fresh()->title)->not->toBe('renamed');

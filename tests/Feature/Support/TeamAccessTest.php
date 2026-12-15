@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use App\Models\User;
 use App\Support\TeamAccess;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 test('allows only the teams it was built with', function () {
     $access = new TeamAccess(1, [3, 7], 3);
@@ -15,13 +15,13 @@ test('allows only the teams it was built with', function () {
         ->and($access->allows(9))->toBeFalse();
 });
 
-test('assert aborts with 403 for an unreachable team', function () {
+test('assert refuses an unreachable team', function () {
     $access = new TeamAccess(1, [3], 3);
 
     $access->assert(3);
 
     expect(fn () => $access->assert(9))
-        ->toThrow(HttpException::class);
+        ->toThrow(AuthorizationException::class, 'You do not have access to team 9.');
 });
 
 test('resolve returns the requested team when it is reachable', function () {
@@ -59,5 +59,5 @@ test('filter narrows to one team or spans them all', function () {
 
     expect($access->filter(null))->toBe([3, 7])
         ->and($access->filter(7))->toBe([7])
-        ->and(fn () => $access->filter(9))->toThrow(HttpException::class);
+        ->and(fn () => $access->filter(9))->toThrow(AuthorizationException::class, 'You do not have access to team 9.');
 });
