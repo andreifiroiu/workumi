@@ -58,6 +58,31 @@ test('oauth authorization server discovery advertises passport endpoints', funct
     expect($response->json('registration_endpoint'))->toEndWith('/oauth/register');
 });
 
+test('the consent screen shows the client and where approval will redirect', function () {
+    $client = Client::factory()->create([
+        'name' => 'Claude',
+        'redirect_uris' => ['https://claude.ai/api/mcp/auth_callback'],
+        'grant_types' => ['authorization_code', 'refresh_token'],
+        'provider' => 'oauth_users',
+    ]);
+
+    $this->withoutVite()
+        ->actingAs($this->owner)
+        ->get('/oauth/authorize?'.http_build_query([
+            'client_id' => $client->getKey(),
+            'redirect_uri' => 'https://claude.ai/api/mcp/auth_callback',
+            'response_type' => 'code',
+            'scope' => 'mcp:use',
+            'state' => 'state-value',
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', str_repeat('v', 64), true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256',
+        ]))
+        ->assertOk()
+        ->assertHeader('X-Frame-Options', 'DENY')
+        ->assertSee('Authorize Claude')
+        ->assertSee('You will be redirected to https://claude.ai/api/mcp/auth_callback');
+});
+
 test('mcp endpoint rejects unauthenticated requests', function () {
     $this->postJson('/mcp', [
         'jsonrpc' => '2.0',

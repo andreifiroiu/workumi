@@ -7,6 +7,7 @@ namespace App\Mcp\Concerns;
 use App\Models\Team;
 use App\Support\TeamMembership;
 use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
 use Laravel\Mcp\Request;
 
 trait RequiresWriteAbility
@@ -23,7 +24,7 @@ trait RequiresWriteAbility
             return;
         }
 
-        abort(403, 'This token is read-only.');
+        throw new AuthorizationException('This token is read-only.');
     }
 
     /**
@@ -43,7 +44,7 @@ trait RequiresWriteAbility
         $team = Team::find($teamId);
 
         if ($user === null || $team === null || ! $user->canWriteTeamContent($team)) {
-            abort(403, 'Your role in this team does not allow writing.');
+            throw new AuthorizationException('Your role in this team does not allow writing.');
         }
     }
 
