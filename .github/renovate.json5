@@ -32,6 +32,11 @@
   labels: ['dependencies'],
   packageRules: [
     {
+      // The PHP version follows production and is changed by hand, never by a bot.
+      matchDepNames: ['php'],
+      enabled: false,
+    },
+    {
       // Majors wait for a tickbox on the Dependency Dashboard.
       matchUpdateTypes: ['major'],
       dependencyDashboardApproval: true,
