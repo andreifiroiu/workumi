@@ -6,6 +6,11 @@
     ':semanticCommitTypeAll(chore)',
   ],
   baseBranchPatterns: ['main'],
+  // Resolve Composer updates on the PHP that CI and production run. Without it Renovate
+  // picks the newest PHP, which pestphp/paratest does not support, and lockfile updates fail.
+  constraints: {
+    php: '8.4.*',
+  },
   timezone: 'Europe/Bucharest',
   // Whole days only: a time-of-day window can be missed entirely when a run starts late.
   schedule: ['on monday'],
@@ -27,6 +32,11 @@
   labels: ['dependencies'],
   packageRules: [
     {
+      // The PHP version follows production and is changed by hand, never by a bot.
+      matchDepNames: ['php'],
+      enabled: false,
+    },
+    {
       // Majors wait for a tickbox on the Dependency Dashboard.
       matchUpdateTypes: ['major'],
       dependencyDashboardApproval: true,
@@ -39,7 +49,22 @@
     {
       groupName: 'laravel packages',
       matchManagers: ['composer'],
-      matchPackageNames: ['laravel/**', '!laravel/framework'],
+      matchPackageNames: [
+        'laravel/**',
+        '!laravel/framework',
+        '!laravel/mcp',
+        '!laravel/boost',
+      ],
+    },
+    {
+      // Boost requires a newer laravel/mcp, so they move together. Every laravel/mcp
+      // release before 1.2.1 has a published advisory, so only 1.2.1+ is proposed.
+      groupName: 'laravel mcp',
+      matchPackageNames: ['laravel/mcp', 'laravel/boost'],
+    },
+    {
+      matchPackageNames: ['laravel/mcp'],
+      allowedVersions: '>=1.2.1',
     },
     {
       groupName: 'symfony packages',
@@ -91,6 +116,13 @@
         'prettier',
         'prettier-plugin-**',
       ],
+    },
+    {
+      // 7.1 adds React Compiler rules (set-state-in-effect, immutability) that flag
+      // existing components; adopting it needs refactoring, so it waits for approval.
+      matchPackageNames: ['eslint-plugin-react-hooks'],
+      groupName: null,
+      dependencyDashboardApproval: true,
     },
     {
       groupName: 'js test tooling',

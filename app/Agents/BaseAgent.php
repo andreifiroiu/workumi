@@ -8,19 +8,22 @@ use App\Contracts\Tools\ToolInterface;
 use App\Models\AgentConfiguration;
 use App\Models\AIAgent;
 use App\Models\GlobalAISettings;
+use App\Models\TeamApiKey;
 use App\Services\AgentBudgetService;
 use App\Services\AI\NeuronToolAdapter;
 use App\Services\AI\ProviderFactory;
 use App\Services\ToolGateway;
 use App\ValueObjects\AgentContext;
-use NeuronAI\Agent;
+use App\ValueObjects\ToolResult;
+use NeuronAI\Agent\Agent;
 use NeuronAI\Providers\AIProviderInterface;
+use NeuronAI\UniqueIdGenerator;
 use RuntimeException;
 
 /**
  * Base agent class for Workumi AI agents.
  *
- * Extends NeuronAI\Agent to provide real LLM calls while layering
+ * Extends NeuronAI\Agent\Agent to provide real LLM calls while layering
  * Workumi-specific behaviors:
  * - Provider configuration based on GlobalAISettings and TeamApiKey
  * - System prompt loading from AgentConfiguration
@@ -57,7 +60,7 @@ abstract class BaseAgent extends Agent
     /**
      * Context for the current agent run.
      */
-    protected ?AgentContext $context = null;
+    protected ?AgentContext $agentContext = null;
 
     /**
      * The ID of the user running this agent.
@@ -82,6 +85,8 @@ abstract class BaseAgent extends Agent
         $this->toolGateway = $toolGateway;
         $this->budgetService = $budgetService;
 
+        parent::__construct(UniqueIdGenerator::generateId('thread_'));
+
         // Load global settings for the team
         $this->globalSettings = GlobalAISettings::where('team_id', $configuration->team_id)->first();
     }
@@ -89,7 +94,7 @@ abstract class BaseAgent extends Agent
     /**
      * Get the AI provider for NeuronAI.
      *
-     * Called by NeuronAI's resolveProvider() during chat().
+     * Called by NeuronAI's getProvider() during chat().
      * Resolves provider/model/key from configuration hierarchy.
      */
     protected function provider(): AIProviderInterface
@@ -106,7 +111,7 @@ abstract class BaseAgent extends Agent
     /**
      * Get the system instructions for NeuronAI.
      *
-     * Called by NeuronAI's resolveInstructions() during chat().
+     * Called by NeuronAI's getInstructions() during chat().
      * Returns the full system prompt with base instructions + context.
      */
     public function instructions(): string
@@ -218,9 +223,9 @@ abstract class BaseAgent extends Agent
     /**
      * Set the context for this agent run.
      */
-    public function setContext(AgentContext $context): self
+    public function setAgentContext(AgentContext $context): self
     {
-        $this->context = $context;
+        $this->agentContext = $context;
 
         return $this;
     }
@@ -228,9 +233,9 @@ abstract class BaseAgent extends Agent
     /**
      * Get the current context.
      */
-    public function getContext(): ?AgentContext
+    public function getAgentContext(): ?AgentContext
     {
-        return $this->context;
+        return $this->agentContext;
     }
 
     /**
@@ -286,9 +291,9 @@ abstract class BaseAgent extends Agent
     {
         $parts = [$this->getBaseInstructions()];
 
-        if ($this->context !== null && ! $this->context->isEmpty()) {
+        if ($this->agentContext !== null && ! $this->agentContext->isEmpty()) {
             $parts[] = "\n\n## Current Context\n";
-            $parts[] = $this->context->toPromptString();
+            $parts[] = $this->agentContext->toPromptString();
         }
 
         return implode('', $parts);
@@ -301,7 +306,7 @@ abstract class BaseAgent extends Agent
      * @param  array<string, mixed>  $params  Parameters for the tool
      * @param  float  $estimatedCost  Estimated cost for the execution
      */
-    public function executeTool(string $toolName, array $params, float $estimatedCost = 0.0): \App\ValueObjects\ToolResult
+    public function executeTool(string $toolName, array $params, float $estimatedCost = 0.0): ToolResult
     {
         return $this->toolGateway->execute(
             $this->aiAgent,
@@ -338,7 +343,7 @@ abstract class BaseAgent extends Agent
     {
         $teamId = $this->configuration->team_id;
 
-        return \App\Models\TeamApiKey::resolveKey($provider, $teamId, $this->runningUserId);
+        return TeamApiKey::resolveKey($provider, $teamId, $this->runningUserId);
     }
 
     /**

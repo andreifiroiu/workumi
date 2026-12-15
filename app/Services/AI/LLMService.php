@@ -7,8 +7,9 @@ namespace App\Services\AI;
 use App\Models\GlobalAISettings;
 use App\Models\TeamApiKey;
 use Illuminate\Support\Facades\Log;
-use NeuronAI\Agent;
+use NeuronAI\Agent\Agent;
 use NeuronAI\Chat\Messages\UserMessage;
+use NeuronAI\UniqueIdGenerator;
 use Throwable;
 
 /**
@@ -47,18 +48,18 @@ class LLMService
         try {
             $provider = ProviderFactory::create($providerName, $model, $apiKey);
 
-            $agent = Agent::make()
-                ->withProvider($provider)
+            $agent = Agent::make(workflowId: UniqueIdGenerator::generateId('thread_'))
+                ->setAiProvider($provider)
                 ->setInstructions($systemPrompt);
 
-            $response = $agent->chat(new UserMessage($userPrompt));
+            $response = $agent->chat(new UserMessage($userPrompt))->getMessage();
 
-            $usage = $response->getUsage();
+            $usage = $response?->getUsage();
             $inputTokens = $usage?->inputTokens ?? 0;
             $outputTokens = $usage?->outputTokens ?? 0;
 
             return new LLMResponse(
-                content: $response->getContent() ?? '',
+                content: $response?->getContent() ?? '',
                 tokensUsed: $inputTokens + $outputTokens,
                 inputTokens: $inputTokens,
                 outputTokens: $outputTokens,
