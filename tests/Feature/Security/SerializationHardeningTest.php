@@ -8,7 +8,9 @@ use App\Models\Task;
 use App\Models\TimeEntry;
 use App\Models\User;
 use App\Models\WorkOrder;
+use Illuminate\Session\Store;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\ViewErrorBag;
 
 /*
  * Laravel 13 lets an app refuse to unserialize PHP objects from the session
@@ -34,11 +36,22 @@ test('validation errors survive a redirect through a json-serialized session', f
         ])
         ->assertRedirect(route('profile.edit'));
 
-    $this->actingAs($user)
-        ->get(route('profile.edit'))
-        ->assertInertia(fn ($page) => $page
-            ->where('errors.email', 'The email field must be a valid email address.')
-        );
+    $writtenSession = app('session.store');
+    $storedPayload = $writtenSession->getHandler()->read($writtenSession->getId());
+
+    expect(json_decode($storedPayload, true))->toBeArray();
+
+    $nextRequestSession = new Store(
+        config('session.cookie'),
+        $writtenSession->getHandler(),
+        $writtenSession->getId(),
+        config('session.serialization'),
+    );
+    $nextRequestSession->start();
+
+    expect($nextRequestSession->get('errors'))->toBeInstanceOf(ViewErrorBag::class)
+        ->and($nextRequestSession->get('errors')->first('email'))
+        ->toBe('The email field must be a valid email address.');
 });
 
 test('the active timer is read back from the database cache store without allowing any classes', function () {
