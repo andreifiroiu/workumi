@@ -26,7 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // limiter itself is defined in AppServiceProvider.
         $middleware->throttleApi();
 
-        $middleware->validateCsrfTokens(except: ['/mcp', 'webhooks/mailgun/inbound']);
+        $middleware->preventRequestForgery(except: ['/mcp', 'webhooks/mailgun/inbound']);
 
         // Global rather than per-group: the paths that must not be indexed span
         // the web group, the api group and Fortify's own routes.
