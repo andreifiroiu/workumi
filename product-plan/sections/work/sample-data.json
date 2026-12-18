@@ -28,21 +28,21 @@
       "name": "Acme Corp",
       "type": "client",
       "contactName": "Jennifer Martinez",
-      "contactEmail": "jennifer@acmecorp.com"
+      "contactEmail": "jennifer@example.com"
     },
     {
       "id": "party-002",
       "name": "TechStart Inc",
       "type": "client",
       "contactName": "Michael Chen",
-      "contactEmail": "michael@techstart.io"
+      "contactEmail": "michael@example.com"
     },
     {
       "id": "party-003",
       "name": "BuildRight Construction",
       "type": "client",
       "contactName": "Sarah Williams",
-      "contactEmail": "sarah@buildright.com"
+      "contactEmail": "sarah@example.com"
     },
     {
       "id": "party-004",

@@ -29,7 +29,7 @@ beforeEach(function () {
         'team_id' => $this->team->id,
         'name' => 'Acme Corp',
         'contact_name' => 'John Smith',
-        'contact_email' => 'john@acme.com',
+        'contact_email' => 'john@example.com',
         'preferred_language' => 'es',
     ]);
 
@@ -198,7 +198,7 @@ test('builds party context with contact info and preferences', function () {
     expect($partyContext)->toBeArray();
     expect($partyContext['name'])->toBe('Acme Corp');
     expect($partyContext['contact_name'])->toBe('John Smith');
-    expect($partyContext['contact_email'])->toBe('john@acme.com');
+    expect($partyContext['contact_email'])->toBe('john@example.com');
     expect($partyContext['preferred_language'])->toBe('es');
     expect($partyContext)->toHaveKey('projects_count');
     expect($partyContext['projects_count'])->toBe(2);

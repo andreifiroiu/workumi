@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['app.url' => 'https://workumi.com']);
+    config(['app.url' => 'https://workumi.app']);
 });
 
 /**
@@ -68,7 +68,7 @@ it('covers every non-public GET route with a noindex pattern', function () {
 });
 
 it('classifies every noindex path as disallowed or deliberately crawlable', function () {
-    config(['seo.robots.public_hosts' => ['workumi.com']]);
+    config(['seo.robots.public_hosts' => ['workumi.app']]);
 
     $body = app(RobotsTxt::class)->body();
 
@@ -99,7 +99,7 @@ it('classifies every noindex path as disallowed or deliberately crawlable', func
 });
 
 it('leaves the secret-bearing paths fetchable so their noindex is readable', function (string $path) {
-    config(['seo.robots.public_hosts' => ['workumi.com']]);
+    config(['seo.robots.public_hosts' => ['workumi.app']]);
 
     // Blocking these in robots.txt would stop a crawler ever reading the
     // noindex header, and Google indexes a blocked URL it finds linked — which

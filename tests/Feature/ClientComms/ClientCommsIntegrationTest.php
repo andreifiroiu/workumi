@@ -21,6 +21,7 @@ use App\Notifications\ClientCommunicationNotification;
 use App\Services\ClientCommsDraftService;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Testing\Fakes\QueueFake;
 
 /**
  * Integration tests for Client Comms Agent end-to-end workflows.
@@ -41,7 +42,7 @@ beforeEach(function () {
         'team_id' => $this->team->id,
         'name' => 'Acme Corp',
         'contact_name' => 'Jane Smith',
-        'contact_email' => 'jane@acme.com',
+        'contact_email' => 'jane@example.com',
         'preferred_language' => 'en',
     ]);
 
@@ -117,7 +118,7 @@ test('end-to-end: user triggers draft, appears in inbox, approves, and email is 
 
     // Step 8: Process the delivery job manually to verify email flow
     // Reset queue fake to allow actual processing, then fake notifications
-    Queue::swap(new \Illuminate\Support\Testing\Fakes\QueueFake(app()));
+    Queue::swap(new QueueFake(app()));
     $job = new ClientCommunicationDeliveryJob($draft, $this->party);
     $job->handle();
 
@@ -125,7 +126,7 @@ test('end-to-end: user triggers draft, appears in inbox, approves, and email is 
     Notification::assertSentOnDemand(
         ClientCommunicationNotification::class,
         function ($notification, $channels, $notifiable) {
-            return $notifiable->routes['mail'] === 'jane@acme.com';
+            return $notifiable->routes['mail'] === 'jane@example.com';
         }
     );
 
@@ -140,7 +141,7 @@ test('multi-language: draft respects Party preferred language in metadata', func
         'team_id' => $this->team->id,
         'name' => 'Cliente Espanol',
         'contact_name' => 'Carlos Garcia',
-        'contact_email' => 'carlos@ejemplo.com',
+        'contact_email' => 'carlos@example.com',
         'preferred_language' => 'es',
     ]);
 
@@ -241,7 +242,7 @@ test('cannot reject a draft that is already approved', function () {
 
     // Attempting to reject should throw an exception
     expect(fn () => $this->draftService->rejectDraft($draft, 'Changed my mind'))
-        ->toThrow(\InvalidArgumentException::class, 'Cannot reject a draft that is not in Draft status');
+        ->toThrow(InvalidArgumentException::class, 'Cannot reject a draft that is not in Draft status');
 });
 
 test('cannot approve a draft that is already rejected', function () {
@@ -256,7 +257,7 @@ test('cannot approve a draft that is already rejected', function () {
 
     // Attempting to approve should throw an exception
     expect(fn () => $this->draftService->approveDraft($draft, $this->user))
-        ->toThrow(\InvalidArgumentException::class, 'Cannot approve a draft that is not in Draft status');
+        ->toThrow(InvalidArgumentException::class, 'Cannot approve a draft that is not in Draft status');
 });
 
 test('delivery job skips sending when message is not in approved status', function () {

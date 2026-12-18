@@ -37,7 +37,7 @@ I need the client's logo files (SVG and PNG formats) to create the design mockup
 - Brand guidelines document: Only shows logo examples, no source files
 
 ## Action Needed
-Request logo files from the client (Acme Corp contact: jane@acmecorp.com) in these formats:
+Request logo files from the client (Acme Corp contact: jane@example.com) in these formats:
 - SVG (vector)
 - PNG (transparent, high-res)
 - Color and monochrome versions`,

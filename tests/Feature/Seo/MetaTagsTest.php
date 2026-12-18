@@ -5,38 +5,38 @@ use App\Services\Seo\PublicUrls;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['app.url' => 'https://workumi.com']);
+    config(['app.url' => 'https://workumi.app']);
 });
 
 it('emits a self-referencing canonical on every public URL', function (string $path, string $canonical) {
     $this->get($path)->assertSee('<link rel="canonical" href="'.$canonical.'">', escape: false);
 })->with([
-    ['/', 'https://workumi.com/'],
-    ['/es', 'https://workumi.com/es'],
-    ['/use-cases/agencies', 'https://workumi.com/use-cases/agencies'],
-    ['/de/use-cases/operations', 'https://workumi.com/de/use-cases/operations'],
+    ['/', 'https://workumi.app/'],
+    ['/es', 'https://workumi.app/es'],
+    ['/use-cases/agencies', 'https://workumi.app/use-cases/agencies'],
+    ['/de/use-cases/operations', 'https://workumi.app/de/use-cases/operations'],
 ]);
 
 it('builds canonicals from app.url, not from the host the request arrived on', function () {
     $this->get('http://evil.example.com/use-cases/agencies')
-        ->assertSee('<link rel="canonical" href="https://workumi.com/use-cases/agencies">', escape: false);
+        ->assertSee('<link rel="canonical" href="https://workumi.app/use-cases/agencies">', escape: false);
 });
 
 it('lists every locale plus x-default as hreflang alternates', function () {
     $response = $this->get('/es/use-cases/agencies');
 
     foreach ([
-        'en' => 'https://workumi.com/use-cases/agencies',
-        'es' => 'https://workumi.com/es/use-cases/agencies',
-        'fr' => 'https://workumi.com/fr/use-cases/agencies',
-        'de' => 'https://workumi.com/de/use-cases/agencies',
-        'ro' => 'https://workumi.com/ro/use-cases/agencies',
+        'en' => 'https://workumi.app/use-cases/agencies',
+        'es' => 'https://workumi.app/es/use-cases/agencies',
+        'fr' => 'https://workumi.app/fr/use-cases/agencies',
+        'de' => 'https://workumi.app/de/use-cases/agencies',
+        'ro' => 'https://workumi.app/ro/use-cases/agencies',
     ] as $locale => $url) {
         $response->assertSee('<link rel="alternate" hreflang="'.$locale.'" href="'.$url.'">', escape: false);
     }
 
     $response->assertSee(
-        '<link rel="alternate" hreflang="x-default" href="https://workumi.com/use-cases/agencies">',
+        '<link rel="alternate" hreflang="x-default" href="https://workumi.app/use-cases/agencies">',
         escape: false
     );
 });
@@ -120,13 +120,13 @@ it('carries no HTML entities into titles or descriptions', function () {
 
 it('emits absolute Open Graph and Twitter metadata', function () {
     $this->get('/fr')
-        ->assertSee('<meta property="og:url" content="https://workumi.com/fr">', escape: false)
-        ->assertSee('<meta property="og:image" content="https://workumi.com/images/og-default.png">', escape: false)
+        ->assertSee('<meta property="og:url" content="https://workumi.app/fr">', escape: false)
+        ->assertSee('<meta property="og:image" content="https://workumi.app/images/og-default.png">', escape: false)
         ->assertSee('<meta property="og:locale" content="fr_FR">', escape: false)
         ->assertSee('<meta property="og:locale:alternate" content="en_US">', escape: false)
         ->assertSee('<meta property="og:type" content="website">', escape: false)
         ->assertSee('<meta name="twitter:card" content="summary_large_image">', escape: false)
-        ->assertSee('<meta name="twitter:image" content="https://workumi.com/images/og-default.png">', escape: false);
+        ->assertSee('<meta name="twitter:image" content="https://workumi.app/images/og-default.png">', escape: false);
 });
 
 it('falls back to the default locale when a translation is blank', function () {

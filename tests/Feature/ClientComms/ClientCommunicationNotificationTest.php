@@ -25,7 +25,7 @@ beforeEach(function () {
         'team_id' => $this->team->id,
         'name' => 'Acme Corp',
         'contact_name' => 'Jane Smith',
-        'contact_email' => 'jane@acme.com',
+        'contact_email' => 'jane@example.com',
         'preferred_language' => 'en',
     ]);
 
@@ -91,7 +91,7 @@ test('on-demand notification sends to Party email', function () {
     $recipientEmail = $this->party->routeNotificationForMail();
 
     // Verify the email is correctly retrieved
-    expect($recipientEmail)->toBe('jane@acme.com');
+    expect($recipientEmail)->toBe('jane@example.com');
 
     // Send using on-demand notification
     $notification = new ClientCommunicationNotification($this->draft, $this->party);

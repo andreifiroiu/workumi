@@ -558,8 +558,8 @@ MARKDOWN;
         return <<<'MARKDOWN'
 # Draft Email: Project Scope Change Notification
 
-**To:** john.doe@client-company.com
-**CC:** project-stakeholders@client-company.com
+**To:** john.doe@example.com
+**CC:** project-stakeholders@example.com
 **Subject:** Project Timeline Update - Additional Features Discussion
 
 ---

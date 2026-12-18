@@ -4,7 +4,7 @@ use App\Models\User;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['app.url' => 'https://workumi.com']);
+    config(['app.url' => 'https://workumi.app']);
 });
 
 it('serves every public page in every locale', function (string $path, string $locale) {

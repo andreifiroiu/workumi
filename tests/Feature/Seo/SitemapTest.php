@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Cache;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['app.url' => 'https://workumi.com']);
+    config(['app.url' => 'https://workumi.app']);
 });
 
 it('serves the sitemap as XML', function () {
@@ -24,26 +24,26 @@ it('lists every page in every locale', function () {
     }
 
     expect($locations)->toEqualCanonicalizing([
-        'https://workumi.com/',
-        'https://workumi.com/es',
-        'https://workumi.com/fr',
-        'https://workumi.com/de',
-        'https://workumi.com/ro',
-        'https://workumi.com/use-cases/agencies',
-        'https://workumi.com/es/use-cases/agencies',
-        'https://workumi.com/fr/use-cases/agencies',
-        'https://workumi.com/de/use-cases/agencies',
-        'https://workumi.com/ro/use-cases/agencies',
-        'https://workumi.com/use-cases/consultancies',
-        'https://workumi.com/es/use-cases/consultancies',
-        'https://workumi.com/fr/use-cases/consultancies',
-        'https://workumi.com/de/use-cases/consultancies',
-        'https://workumi.com/ro/use-cases/consultancies',
-        'https://workumi.com/use-cases/operations',
-        'https://workumi.com/es/use-cases/operations',
-        'https://workumi.com/fr/use-cases/operations',
-        'https://workumi.com/de/use-cases/operations',
-        'https://workumi.com/ro/use-cases/operations',
+        'https://workumi.app/',
+        'https://workumi.app/es',
+        'https://workumi.app/fr',
+        'https://workumi.app/de',
+        'https://workumi.app/ro',
+        'https://workumi.app/use-cases/agencies',
+        'https://workumi.app/es/use-cases/agencies',
+        'https://workumi.app/fr/use-cases/agencies',
+        'https://workumi.app/de/use-cases/agencies',
+        'https://workumi.app/ro/use-cases/agencies',
+        'https://workumi.app/use-cases/consultancies',
+        'https://workumi.app/es/use-cases/consultancies',
+        'https://workumi.app/fr/use-cases/consultancies',
+        'https://workumi.app/de/use-cases/consultancies',
+        'https://workumi.app/ro/use-cases/consultancies',
+        'https://workumi.app/use-cases/operations',
+        'https://workumi.app/es/use-cases/operations',
+        'https://workumi.app/fr/use-cases/operations',
+        'https://workumi.app/de/use-cases/operations',
+        'https://workumi.app/ro/use-cases/operations',
     ]);
 });
 
@@ -87,15 +87,15 @@ it('caches the generated sitemap', function () {
 });
 
 it('does not serve a sitemap built for a different site root', function () {
-    $this->get('/sitemap.xml')->assertSee('https://workumi.com/', escape: false);
+    $this->get('/sitemap.xml')->assertSee('https://workumi.app/', escape: false);
 
     // The cache key is fingerprinted with its inputs, so correcting APP_URL is
     // itself the invalidation rather than something to wait an hour for.
-    config(['app.url' => 'https://www.workumi.com']);
+    config(['app.url' => 'https://dev.workumi.app']);
 
     $this->get('/sitemap.xml')
-        ->assertSee('https://www.workumi.com/', escape: false)
-        ->assertDontSee('<loc>https://workumi.com/</loc>', escape: false);
+        ->assertSee('https://dev.workumi.app/', escape: false)
+        ->assertDontSee('<loc>https://workumi.app/</loc>', escape: false);
 });
 
 it('refuses to advertise an empty sitemap', function () {
@@ -108,7 +108,7 @@ it('refuses to advertise an empty sitemap', function () {
 });
 
 it('is listed in robots.txt', function () {
-    config(['seo.robots.public_hosts' => ['workumi.com']]);
+    config(['seo.robots.public_hosts' => ['workumi.app']]);
 
-    $this->get('/robots.txt')->assertSee('Sitemap: https://workumi.com/sitemap.xml');
+    $this->get('/robots.txt')->assertSee('Sitemap: https://workumi.app/sitemap.xml');
 });

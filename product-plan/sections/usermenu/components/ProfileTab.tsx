@@ -101,7 +101,7 @@ export function ProfileTab({ user, onUpdateProfile }: ProfileTabProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full px-4 py-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400"
-                placeholder="your@email.com"
+                placeholder="your@example.com"
               />
             </div>
           </div>

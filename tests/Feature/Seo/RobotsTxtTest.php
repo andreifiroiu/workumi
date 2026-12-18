@@ -4,8 +4,8 @@ use App\Services\Seo\RobotsTxt;
 
 beforeEach(function () {
     config([
-        'app.url' => 'https://workumi.com',
-        'seo.robots.public_hosts' => ['workumi.com', 'www.workumi.com'],
+        'app.url' => 'https://workumi.app',
+        'seo.robots.public_hosts' => ['workumi.app'],
     ]);
 });
 
@@ -49,7 +49,7 @@ it('gives answer and search crawlers the same rules as everyone else', function 
 })->with(['OAI-SearchBot', 'ChatGPT-User', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot']);
 
 it('names the sitemap', function () {
-    expect(app(RobotsTxt::class)->body())->toContain('Sitemap: https://workumi.com/sitemap.xml');
+    expect(app(RobotsTxt::class)->body())->toContain('Sitemap: https://workumi.app/sitemap.xml');
 });
 
 it('closes any host that is not on the allow-list', function (string $url) {
@@ -61,14 +61,14 @@ it('closes any host that is not on the allow-list', function (string $url) {
         ->and($robots->body())->toContain('User-agent: *'.PHP_EOL.'Disallow: /')
         ->and($robots->body())->not->toContain('Sitemap:');
 })->with([
-    'staging' => ['https://staging.workumi.com'],
-    'a typo in the production host' => ['https://wokrumi.com'],
+    'staging' => ['https://dev.workumi.app'],
+    'an unset APP_URL' => ['http://localhost'],
     'a developer machine' => ['http://workumi.test'],
     'no host at all' => [''],
 ]);
 
 it('matches the host case-insensitively', function () {
-    config(['app.url' => 'https://WORKUMI.com']);
+    config(['app.url' => 'https://WORKUMI.app']);
 
     expect(app(RobotsTxt::class)->policy())->toBe(RobotsTxt::POLICY_OPEN);
 });
