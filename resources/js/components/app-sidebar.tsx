@@ -1,4 +1,3 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { OrganizationSwitcher } from '@/components/organization-switcher';
@@ -19,7 +18,6 @@ import {
     BookOpen,
     Briefcase,
     FileText,
-    Folder,
     Home,
     Inbox,
     ListChecks,
@@ -84,14 +82,6 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Documentation',
-        href: 'https://workumi.dev/docs',
-        icon: Folder,
-    },
-];
-
 export function AppSidebar() {
     const { currentOrganization, organizations } = usePage<SharedData>().props;
     const { can } = usePermissions();
@@ -126,7 +116,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -150,17 +150,17 @@ return [
 
         // 'staging' => [
         //    'name' => 'Staging Workumi',
-        //    'host' => 'https://workumi.netinteraction.biz/log-viewer',
+        //    'host' => 'https://dev.workumi.app/log-viewer',
         //    'auth' => [      // Example of HTTP Basic auth
         //        'username' => 'admin',
         //         'password' => '',
         //    ],
         //    'verify_server_certificate' => true,
-        //],
+        // ],
         //
         // 'production' => [
         //     'name' => 'Production',
-        //     'host' => 'https://example.com/log-viewer',
+        //     'host' => 'https://workumi.app/log-viewer',
         //     'auth' => [      // Example of Bearer token auth
         //         'token' => env('LOG_VIEWER_PRODUCTION_TOKEN'),
         //     ],

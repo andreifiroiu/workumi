@@ -6,7 +6,7 @@ use App\Services\Seo\StructuredData;
 
 beforeEach(function () {
     $this->withoutVite();
-    config(['app.url' => 'https://workumi.com']);
+    config(['app.url' => 'https://workumi.app']);
 });
 
 /**
@@ -50,9 +50,9 @@ it('describes the organisation on every page', function (string $path) {
     $organization = nodeOfType(graphFor($this->get($path)->getContent()), 'Organization');
 
     expect($organization)->not->toBeNull()
-        ->and($organization['@id'])->toBe('https://workumi.com/#organization')
+        ->and($organization['@id'])->toBe('https://workumi.app/#organization')
         ->and($organization['name'])->toBe('Workumi')
-        ->and($organization['logo']['url'])->toBe('https://workumi.com/logo.svg');
+        ->and($organization['logo']['url'])->toBe('https://workumi.app/logo.svg');
 })->with(['/', '/fr', '/use-cases/consultancies']);
 
 it('describes the website and the product on the home page only', function () {
@@ -70,8 +70,8 @@ it('gives the use-case pages a two-step breadcrumb', function () {
 
     expect($breadcrumb)->not->toBeNull()
         ->and($breadcrumb['itemListElement'])->toHaveCount(2)
-        ->and($breadcrumb['itemListElement'][0]['item'])->toBe('https://workumi.com/es')
-        ->and($breadcrumb['itemListElement'][1]['item'])->toBe('https://workumi.com/es/use-cases/agencies');
+        ->and($breadcrumb['itemListElement'][0]['item'])->toBe('https://workumi.app/es')
+        ->and($breadcrumb['itemListElement'][1]['item'])->toBe('https://workumi.app/es/use-cases/agencies');
 });
 
 it('keeps breadcrumbs off the home page, where they would only point at itself', function () {
@@ -81,9 +81,9 @@ it('keeps breadcrumbs off the home page, where they would only point at itself',
 it('points the page node at the canonical URL and declares its language', function () {
     $webPage = nodeOfType(graphFor($this->get('/ro/use-cases/operations')->getContent()), 'WebPage');
 
-    expect($webPage['url'])->toBe('https://workumi.com/ro/use-cases/operations')
+    expect($webPage['url'])->toBe('https://workumi.app/ro/use-cases/operations')
         ->and($webPage['inLanguage'])->toBe('ro')
-        ->and($webPage['isPartOf']['@id'])->toBe('https://workumi.com/#website');
+        ->and($webPage['isPartOf']['@id'])->toBe('https://workumi.app/#website');
 });
 
 it('cross-references nodes by ids that exist in the graph', function () {

@@ -8,8 +8,8 @@ beforeEach(function () {
     $this->robotsPath = sys_get_temp_dir().'/workumi-robots-'.getmypid().'.txt';
 
     config([
-        'app.url' => 'https://workumi.com',
-        'seo.robots.public_hosts' => ['workumi.com'],
+        'app.url' => 'https://workumi.app',
+        'seo.robots.public_hosts' => ['workumi.app'],
         'seo.robots.path' => $this->robotsPath,
     ]);
 });
@@ -26,12 +26,12 @@ it('writes the policy for this host', function () {
 
 it('reports which policy it wrote', function () {
     $this->artisan('seo:publish-robots')
-        ->expectsOutputToContain('public policy for workumi.com')
+        ->expectsOutputToContain('public policy for workumi.app')
         ->assertSuccessful();
 });
 
 it('warns but succeeds on a closed policy outside production', function () {
-    config(['app.url' => 'https://staging.workumi.com']);
+    config(['app.url' => 'https://dev.workumi.app']);
 
     $this->artisan('seo:publish-robots')
         ->expectsOutputToContain('CLOSED policy')
@@ -43,7 +43,7 @@ it('warns but succeeds on a closed policy outside production', function () {
 it('fails the deploy when a production host resolves to a closed policy', function () {
     // The whole point of the fail-closed policy is that this is loud. A deploy
     // that de-indexes the site must not be able to exit 0.
-    config(['app.url' => 'https://wokrumi.com']);
+    config(['app.url' => 'http://localhost']);
     app()->detectEnvironment(fn () => 'production');
 
     Log::shouldReceive('error')->once();
@@ -54,7 +54,7 @@ it('fails the deploy when a production host resolves to a closed policy', functi
 });
 
 it('accepts a deliberately closed production host with --allow-closed', function () {
-    config(['app.url' => 'https://private.workumi.com']);
+    config(['app.url' => 'https://dev.workumi.app']);
     app()->detectEnvironment(fn () => 'production');
 
     $this->artisan('seo:publish-robots', ['--allow-closed' => true])->assertSuccessful();
@@ -92,24 +92,23 @@ it('does not leave a temp file behind on failure', function () {
     expect(glob(sys_get_temp_dir().'/*.tmp'))->not->toContain($this->robotsPath.'.tmp');
 });
 
-it('opens the policy for the production host by default', function () {
-    // The default shipped workumi.com while the site is served from
-    // workumi.app, so the first production run failed closed. Pinning the real
-    // host means a wrong default is a red test, not a red deploy.
+it('opens the policy for production and closes it for staging by default', function () {
+    // A wrong default fails the first production run closed. Pinning the real
+    // hosts means a wrong default is a red test, not a red deploy.
     config(['seo.robots.public_hosts' => require_default_public_hosts()]);
     config(['app.url' => 'https://workumi.app']);
 
     expect(app(RobotsTxt::class)->policy())->toBe(RobotsTxt::POLICY_OPEN);
 
-    config(['app.url' => 'https://www.workumi.app']);
+    config(['app.url' => 'https://dev.workumi.app']);
 
-    expect(app(RobotsTxt::class)->policy())->toBe(RobotsTxt::POLICY_OPEN);
+    expect(app(RobotsTxt::class)->policy())->toBe(RobotsTxt::POLICY_CLOSED);
 });
 
 it('names the configured allow-list when it refuses a host', function () {
     config([
-        'app.url' => 'https://wokrumi.app',
-        'seo.robots.public_hosts' => ['workumi.app', 'www.workumi.app'],
+        'app.url' => 'https://dev.workumi.app',
+        'seo.robots.public_hosts' => ['workumi.app'],
     ]);
     app()->detectEnvironment(fn () => 'production');
 
@@ -118,8 +117,8 @@ it('names the configured allow-list when it refuses a host', function () {
     $this->artisan('seo:publish-robots')
         // Without the allow-list in the output, the operator cannot tell
         // whether APP_URL is wrong or the host is merely missing.
-        ->expectsOutputToContain('workumi.app, www.workumi.app')
-        ->expectsOutputToContain('Set SEO_PUBLIC_HOSTS to include wokrumi.app')
+        ->expectsOutputToContain('[workumi.app]')
+        ->expectsOutputToContain('Set SEO_PUBLIC_HOSTS to include dev.workumi.app')
         ->assertFailed();
 });
 

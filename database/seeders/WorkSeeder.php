@@ -31,14 +31,14 @@ class WorkSeeder extends Seeder
         // Get existing test user and their team (created by TeamSeeder)
         $user = User::where('email', 'test@example.com')->first();
 
-        if (!$user) {
+        if (! $user) {
             return; // TeamSeeder should run first
         }
 
         // Get the user's current team (should exist from TeamSeeder)
         $team = $user->currentTeam ?? $user->allTeams()->first();
 
-        if (!$team) {
+        if (! $team) {
             return; // Team should exist from TeamSeeder
         }
 
@@ -67,9 +67,9 @@ class WorkSeeder extends Seeder
     private function createParties(Team $team): array
     {
         $partiesData = [
-            ['name' => 'Acme Corp', 'type' => PartyType::Client, 'contact_name' => 'Jennifer Martinez', 'contact_email' => 'jennifer@acmecorp.com'],
-            ['name' => 'TechStart Inc', 'type' => PartyType::Client, 'contact_name' => 'Michael Chen', 'contact_email' => 'michael@techstart.io'],
-            ['name' => 'BuildRight Construction', 'type' => PartyType::Client, 'contact_name' => 'Sarah Williams', 'contact_email' => 'sarah@buildright.com'],
+            ['name' => 'Acme Corp', 'type' => PartyType::Client, 'contact_name' => 'Jennifer Martinez', 'contact_email' => 'jennifer@example.com'],
+            ['name' => 'TechStart Inc', 'type' => PartyType::Client, 'contact_name' => 'Michael Chen', 'contact_email' => 'michael@example.com'],
+            ['name' => 'BuildRight Construction', 'type' => PartyType::Client, 'contact_name' => 'Sarah Williams', 'contact_email' => 'sarah@example.com'],
             ['name' => 'Internal - Marketing', 'type' => PartyType::Department, 'contact_name' => null, 'contact_email' => null],
         ];
 
@@ -445,7 +445,7 @@ class WorkSeeder extends Seeder
             $checklistItems = [];
             foreach ($data['checklist'] as $index => $item) {
                 $checklistItems[] = [
-                    'id' => 'c' . ($index + 1),
+                    'id' => 'c'.($index + 1),
                     'text' => $item['text'],
                     'completed' => $item['completed'],
                 ];

@@ -117,7 +117,7 @@ export function PartyForm({ party, contacts, onClose }: PartyFormProps) {
                     type="email"
                     value={form.data.email}
                     onChange={(e) => form.setData('email', e.target.value)}
-                    placeholder="contact@acme.com"
+                    placeholder="contact@example.com"
                 />
                 <InputError message={form.errors.email} />
             </div>
@@ -143,7 +143,7 @@ export function PartyForm({ party, contacts, onClose }: PartyFormProps) {
                     type="url"
                     value={form.data.website}
                     onChange={(e) => form.setData('website', e.target.value)}
-                    placeholder="https://acme.com"
+                    placeholder="https://example.com"
                 />
                 <InputError message={form.errors.website} />
             </div>

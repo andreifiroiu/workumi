@@ -97,7 +97,7 @@ const mockStatusTransitions = [
         toAssignedAgent: null,
         fromDueDate: null,
         toDueDate: null,
-        user: { id: 1, name: 'Admin User', email: 'admin@test.com' },
+        user: { id: 1, name: 'Admin User', email: 'admin@example.com' },
         createdAt: '2024-12-01T10:00:00Z',
         comment: null,
         commentCategory: null,
@@ -628,7 +628,7 @@ describe('WorkOrderDetail - Transition History', () => {
                 user: {
                     id: 1,
                     name: 'Reviewer User',
-                    email: 'reviewer@test.com',
+                    email: 'reviewer@example.com',
                 },
                 createdAt: '2024-12-05T10:00:00Z',
                 comment: 'Please fix the formatting issues',
@@ -653,7 +653,7 @@ describe('WorkOrderDetail - Transition History', () => {
                     user: {
                         id: 1,
                         name: 'Reviewer User',
-                        email: 'reviewer@test.com',
+                        email: 'reviewer@example.com',
                     },
                     createdAt: '2024-12-05T10:00:00Z',
                 }}
