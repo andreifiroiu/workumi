@@ -3673,16 +3673,16 @@
         },
         {
             "name": "neuron-core/neuron-ai",
-            "version": "4.1.35",
+            "version": "4.1.39",
             "source": {
                 "type": "git",
                 "url": "https://github.com/neuron-core/neuron-ai.git",
-                "reference": "4df0a2af41e0dee9a249b24999eec642e4b8a607"
+                "reference": "0d6a0201b5864350ec66f6acafed501fd5f634b3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/neuron-core/neuron-ai/zipball/4df0a2af41e0dee9a249b24999eec642e4b8a607",
-                "reference": "4df0a2af41e0dee9a249b24999eec642e4b8a607",
+                "url": "https://api.github.com/repos/neuron-core/neuron-ai/zipball/0d6a0201b5864350ec66f6acafed501fd5f634b3",
+                "reference": "0d6a0201b5864350ec66f6acafed501fd5f634b3",
                 "shasum": ""
             },
             "require": {
@@ -3711,6 +3711,7 @@
                 "iq-stream/iq-stream-php": "^1.1",
                 "laudis/neo4j-php-client": "^3.4",
                 "mongodb/mongodb": "^2.3",
+                "neuron-core/a2a": "^2.1.0",
                 "opensearch-project/opensearch-php": "^2.5",
                 "phpstan/phpstan": "^2.1",
                 "phpunit/phpunit": "^10.0",
@@ -3732,6 +3733,7 @@
                 "ext-redis": "Redis workflow persistence via RedisPersistence and Pub/Sub streaming via RedisChannel and RedisChannelReader.",
                 "ext-sodium": "End-to-end encryption for Pusher streaming channels.",
                 "iq-stream/iq-stream-php": "IQ-Stream streaming server channel via IQStreamChannel (^1.1).",
+                "neuron-core/a2a": "Serving agents to other agents over the A2A protocol via AgentMessageHandler (^2.0.1).",
                 "psr/log": "Logging observability events through LogListener.",
                 "pusher/pusher-php-server": "Pusher-compatible streaming channels, including encrypted channels (requires >=7.2.4 for HTTP timeout propagation).",
                 "spatie/fork": "Parallel evaluation runs via the --concurrency option (requires ext-pcntl and ext-posix).",
@@ -3767,7 +3769,7 @@
             "description": "A unified layer for building AI-native applications in PHP.",
             "support": {
                 "issues": "https://github.com/neuron-core/neuron-ai/issues",
-                "source": "https://github.com/neuron-core/neuron-ai/tree/4.1.35"
+                "source": "https://github.com/neuron-core/neuron-ai/tree/4.1.39"
             },
             "funding": [
                 {
@@ -3775,8 +3777,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-15T17:18:59+00:00",
-            "published-time": "2026-12-15T17:19:46+00:00"
+            "time": "2026-12-17T17:02:01+00:00",
+            "published-time": "2026-12-17T17:09:58+00:00"
         },
         {
             "name": "nikic/php-parser",
