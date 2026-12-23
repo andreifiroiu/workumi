@@ -1,121 +1,62 @@
+// Renovate, run by the Mend-hosted GitHub app. Security data comes from
+// Dependabot alerts; Dependabot itself opens no version PRs here.
+//
+// The policy is the shared preset, https://github.com/andreifiroiu/renovate-config:
+// minor and patch updates in two weekly PRs, security fixes at once, majors when ticked
+// on the Dependency Dashboard, the whole lockfile monthly. Below is only what is
+// specific to this repo; it overrides the preset.
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
-  extends: [
-    'config:recommended',
-    ':dependencyDashboard',
-    ':semanticCommitTypeAll(chore)',
-  ],
+  extends: ['github>andreifiroiu/renovate-config', ':semanticCommitTypeAll(chore)'],
+
   baseBranchPatterns: ['main'],
-  // Resolve Composer updates on the PHP that CI and production run. Without it Renovate
-  // picks the newest PHP, which pestphp/paratest does not support, and lockfile updates fail.
+
+  // CI's versions, which the servers can install too. Left alone Renovate takes the newest:
+  // PHP 8.6 can lock packages PHP 8.4 cannot install, and npm 12 refuses lockfiles that hold
+  // @tailwindcss/oxide-wasm32-wasi (EALLOWREMOTE). One such failure blocks a weekly PR.
   constraints: {
     php: '8.4.*',
+    node: '22',
+    npm: '^10',
   },
-  timezone: 'Europe/Bucharest',
-  // Whole days only: a time-of-day window can be missed entirely when a run starts late.
-  schedule: ['on monday'],
-  // Keep the PR stream small enough that nobody mutes it.
-  prConcurrentLimit: 5,
-  prHourlyLimit: 2,
-  rebaseWhen: 'conflicted',
-  automerge: false,
-  lockFileMaintenance: {
-    enabled: true,
-    schedule: ['on the first day of the month'],
-  },
-  // Security fixes skip the weekly slot and the major-version tickbox.
-  vulnerabilityAlerts: {
-    schedule: ['at any time'],
-    dependencyDashboardApproval: false,
-    labels: ['dependencies', 'security'],
-  },
-  labels: ['dependencies'],
+
   packageRules: [
     {
-      // The PHP version follows production and is changed by hand, never by a bot.
+      description: 'The versions under `constraints` are set by hand, to match CI and the servers.',
+      matchDepTypes: ['tool-constraint'],
+      enabled: false,
+    },
+    {
+      description: 'The PHP version follows production and is changed by hand, never by a bot.',
       matchDepNames: ['php'],
       enabled: false,
     },
     {
-      // Majors wait for a tickbox on the Dependency Dashboard.
-      matchUpdateTypes: ['major'],
-      dependencyDashboardApproval: true,
-    },
-    {
-      // The framework moves alone so each bump gets its own read of the upgrade notes.
-      matchPackageNames: ['laravel/framework'],
-      groupName: null,
-    },
-    {
-      groupName: 'laravel packages',
-      matchManagers: ['composer'],
-      matchPackageNames: [
-        'laravel/**',
-        '!laravel/framework',
-        '!laravel/mcp',
-        '!laravel/boost',
-      ],
-    },
-    {
-      // Boost requires a newer laravel/mcp, so they move together. Every laravel/mcp
-      // release before 1.2.1 has a published advisory, so only 1.2.1+ is proposed.
-      groupName: 'laravel mcp',
+      description: 'Boost (dev) requires a newer laravel/mcp (runtime), so they move together.',
       matchPackageNames: ['laravel/mcp', 'laravel/boost'],
+      groupName: 'laravel mcp',
     },
     {
+      matchPackageNames: ['laravel/mcp', 'laravel/boost'],
+      matchUpdateTypes: ['minor', 'patch'],
+      groupName: 'weekly app packages',
+    },
+    {
+      description: 'Every laravel/mcp release before 1.2.1 has a published advisory.',
       matchPackageNames: ['laravel/mcp'],
       allowedVersions: '>=1.2.1',
     },
     {
-      groupName: 'symfony packages',
-      matchPackageNames: ['symfony/**'],
-    },
-    {
-      groupName: 'php test tooling',
-      matchPackageNames: [
-        'pestphp/**',
-        'mockery/mockery',
-        'nunomaduro/collision',
-        'fakerphp/faker',
-      ],
-    },
-    {
-      groupName: 'vite',
-      matchPackageNames: [
-        'vite',
-        'laravel-vite-plugin',
-        '@vitejs/**',
-        '@laravel/vite-plugin-wayfinder',
-        '@tailwindcss/vite',
-      ],
-    },
-    {
-      groupName: 'radix-ui',
-      matchPackageNames: ['@radix-ui/**'],
-    },
-    {
-      groupName: 'dnd-kit',
-      matchPackageNames: ['@dnd-kit/**'],
-    },
-    {
-      groupName: 'tanstack query',
-      matchPackageNames: ['@tanstack/**'],
-    },
-    {
-      groupName: 'i18next',
+      description: 'Majors of the i18next packages only work together.',
       matchPackageNames: ['i18next', 'i18next-**', 'react-i18next'],
+      matchUpdateTypes: ['major'],
+      groupName: 'i18next',
     },
     {
-      groupName: 'js lint and format tooling',
-      matchPackageNames: [
-        'eslint',
-        'eslint-**',
-        '@eslint/**',
-        'typescript-eslint',
-        'globals',
-        'prettier',
-        'prettier-plugin-**',
-      ],
+      description: 'Majors of the lint tooling only work together.',
+      matchPackageNames: ['eslint', 'eslint-**', '@eslint/**', 'typescript-eslint'],
+      matchUpdateTypes: ['major'],
+      groupName: 'js lint tooling',
     },
     {
       // 7.1 adds React Compiler rules (set-state-in-effect, immutability) that flag
@@ -123,10 +64,6 @@
       matchPackageNames: ['eslint-plugin-react-hooks'],
       groupName: null,
       dependencyDashboardApproval: true,
-    },
-    {
-      groupName: 'js test tooling',
-      matchPackageNames: ['vitest', 'jsdom', '@testing-library/**'],
     },
   ],
 }
